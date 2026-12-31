@@ -1,0 +1,52 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+
+  --color-canvas: #f3f6fa;
+  --color-ink: #14213a;
+  --color-muted: #526079;
+  --color-line: #d9e1ec;
+  --color-field: #8794aa;
+  --color-primary: #1f4fd8;
+  --color-primary-dark: #173fb3;
+  --color-danger: #a8430b;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink text-sm;
+  }
+
+  button:not(:disabled),
+  select {
+    @apply cursor-pointer;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex h-11 items-center justify-center rounded-lg px-4.5 font-semibold disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-white hover:bg-primary-dark;
+  }
+
+  .btn-secondary {
+    @apply border border-field bg-white hover:bg-canvas;
+  }
+
+  .btn-danger {
+    @apply bg-danger text-white hover:brightness-90;
+  }
+
+  .field {
+    @apply h-11 w-full rounded-lg border border-field bg-white px-3 placeholder:text-muted;
+  }
+}
