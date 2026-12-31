@@ -12,3 +12,4 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+cors_origin: str = "http://localhost:3000"
