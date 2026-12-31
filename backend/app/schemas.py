@@ -54,3 +54,13 @@ class TaskResponse(BaseModel):
     assignee: UserResponse
     created_at: datetime
     updated_at: datetime
+
+
+class ChatRequest(BaseModel):
+    message: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)
+    ]
+
+
+class ChatResponse(BaseModel):
+    answer: str
