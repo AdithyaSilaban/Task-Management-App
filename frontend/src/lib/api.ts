@@ -57,6 +57,9 @@ export const api = {
   updateTaskStatus: (id: number, status: TaskStatus) =>
     request<Task>(`/tasks/${id}/status`, "PATCH", { status }),
   deleteTask: (id: number) => request<void>(`/tasks/${id}`, "DELETE"),
+    chat: (message: string) =>
+    request<{ answer: string }>("/chat", "POST", { message }),
+    
 };
 
 export function getErrorMessage(error: unknown): string {
