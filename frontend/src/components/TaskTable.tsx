@@ -10,17 +10,25 @@ const STATUS_STYLES: Record<TaskStatus, string> = {
 interface TaskTableProps {
   tasks: Task[];
   onStatusChange: (task: Task, status: TaskStatus) => void;
+  onEdit: (task: Task) => void;
+  onDelete: (task: Task) => void;
 }
 
-export function TaskTable({ tasks, onStatusChange }: TaskTableProps) {
+export function TaskTable({
+  tasks,
+  onStatusChange,
+  onEdit,
+  onDelete,
+}: TaskTableProps) {
   return (
-    <table className="w-full min-w-170 text-left">
+    <table className="w-full min-w-195 text-left">
       <thead className="text-[13px] text-muted">
         <tr>
-          <th className="w-[44%] py-3 pr-3 pl-5 font-semibold">Task</th>
+          <th className="w-[38%] py-3 pr-3 pl-5 font-semibold">Task</th>
           <th className="px-3 py-3 font-semibold">Status</th>
           <th className="px-3 py-3 font-semibold">Deadline</th>
-          <th className="py-3 pr-5 pl-3 font-semibold">Assignee</th>
+          <th className="px-3 py-3 font-semibold">Assignee</th>
+          <th className="py-3 pr-5 pl-3 text-right font-semibold">Aksi</th>
         </tr>
       </thead>
       <tbody>
@@ -56,7 +64,23 @@ export function TaskTable({ tasks, onStatusChange }: TaskTableProps) {
                   </div>
                 )}
               </td>
-              <td className="py-3 pr-5 pl-3">{task.assignee.name}</td>
+              <td className="px-3 py-3">{task.assignee.name}</td>
+              <td className="py-3 pr-3 pl-1 text-right whitespace-nowrap">
+                <button
+                  aria-label={`Edit ${task.title}`}
+                  onClick={() => onEdit(task)}
+                  className="h-11 px-2 font-semibold text-primary hover:underline"
+                >
+                  Edit
+                </button>
+                <button
+                  aria-label={`Hapus ${task.title}`}
+                  onClick={() => onDelete(task)}
+                  className="h-11 px-2 font-semibold text-muted hover:underline"
+                >
+                  Hapus
+                </button>
+              </td>
             </tr>
           );
         })}

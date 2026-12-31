@@ -2,16 +2,25 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { DeleteTaskModal } from "@/components/DeleteTaskModal";
+import { TaskFormModal } from "@/components/TaskFormModal";
 import { TaskTable } from "@/components/TaskTable";
 import { api, getErrorMessage } from "@/lib/api";
 import { clearSession, getSession } from "@/lib/session";
 import type { Task, TaskStatus, User } from "@/lib/types";
 
+type OpenModal =
+  | { type: "form"; task: Task | null }
+  | { type: "delete"; task: Task }
+  | null;
+
 export default function TasksPage() {
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [tasks, setTasks] = useState<Task[] | null>(null);
+  const [users, setUsers] = useState<User[]>([]);
   const [error, setError] = useState("");
+  const [modal, setModal] = useState<OpenModal>(null);
 
   useEffect(() => {
     async function loadPage() {
@@ -21,9 +30,13 @@ export default function TasksPage() {
         return;
       }
       try {
-        const taskList = await api.getTasks();
+        const [taskList, userList] = await Promise.all([
+          api.getTasks(),
+          api.getUsers(),
+        ]);
         setCurrentUser(session.user);
         setTasks(taskList);
+        setUsers(userList);
       } catch (err) {
         setError(getErrorMessage(err));
       }
@@ -47,6 +60,11 @@ export default function TasksPage() {
     } catch (err) {
       setError(getErrorMessage(err));
     }
+  }
+
+  function handleChanged() {
+    setModal(null);
+    reloadTasks();
   }
 
   function handleLogout() {
@@ -83,9 +101,17 @@ export default function TasksPage() {
       </header>
 
       <main className="flex flex-col gap-5 px-5 py-8 sm:px-8">
-        <h1 className="text-[28px] leading-tight font-bold tracking-tight">
-          Daftar task
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-[28px] leading-tight font-bold tracking-tight">
+            Daftar task
+          </h1>
+          <button
+            onClick={() => setModal({ type: "form", task: null })}
+            className="btn btn-primary"
+          >
+            Tambah task
+          </button>
+        </div>
 
         {error && (
           <p role="alert" className="font-medium text-danger">
@@ -95,14 +121,35 @@ export default function TasksPage() {
 
         <div className="overflow-x-auto rounded-xl border border-line bg-white">
           {tasks.length > 0 ? (
-            <TaskTable tasks={tasks} onStatusChange={handleStatusChange} />
+            <TaskTable
+              tasks={tasks}
+              onStatusChange={handleStatusChange}
+              onEdit={(task) => setModal({ type: "form", task })}
+              onDelete={(task) => setModal({ type: "delete", task })}
+            />
           ) : (
             <p className="px-5 py-10 text-center text-muted">
-              Belum ada task.
+              Belum ada task. Klik Tambah task untuk membuat yang pertama.
             </p>
           )}
         </div>
       </main>
+
+      {modal?.type === "form" && (
+        <TaskFormModal
+          task={modal.task}
+          users={users}
+          onSaved={handleChanged}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal?.type === "delete" && (
+        <DeleteTaskModal
+          task={modal.task}
+          onDeleted={handleChanged}
+          onClose={() => setModal(null)}
+        />
+      )}
     </div>
   );
 }
