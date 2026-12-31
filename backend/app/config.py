@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 60
     cors_origin: str = "http://localhost:3000"
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-3.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
 
 
 settings = Settings()
