@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     database_url: str
     jwt_secret: str
     jwt_expire_minutes: int = 60
+    cors_origin: str = "http://localhost:3000"
 
 
 settings = Settings()
-cors_origin: str = "http://localhost:3000"
