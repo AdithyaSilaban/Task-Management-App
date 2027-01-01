@@ -59,6 +59,12 @@ Buat database bernama `task_management`:
 createdb -U postgres task_management
 ```
 
+Di Windows, `createdb` biasanya belum ada di PATH. Jalankan lewat folder instalasi PostgreSQL (sesuaikan versinya), atau buat database lewat pgAdmin:
+
+```powershell
+& "C:\Program Files\PostgreSQL\16\bin\createdb.exe" -U postgres task_management
+```
+
 ### 2. Backend
 
 ```bash
@@ -146,6 +152,9 @@ Semua endpoint selain login membutuhkan header `Authorization: Bearer <token>`.
 1. Import `docs/postman_collection.json` ke Postman.
 2. Jalankan request **Login**. Token otomatis disimpan ke variabel collection `token`.
 3. Request lain langsung memakai token itu. **Create Task** juga menyimpan `task_id` untuk request Get, Update, dan Delete.
+4. Request **Ask Chatbot** di folder `chat` membutuhkan `GEMINI_API_KEY`. Tanpa key, response-nya 503.
+
+Setiap request dilengkapi deskripsi dan contoh response (Examples), termasuk contoh error seperti password salah dan task tidak ditemukan. Semua request juga bisa dijalankan sekaligus dengan **Run collection**.
 
 ## ERD
 

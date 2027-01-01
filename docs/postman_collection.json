@@ -3,7 +3,7 @@
     "_postman_id": "27e9eac8-0bc8-44f3-8809-10988cc8caac",
     "name": "Task Management API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Dokumentasi API Task Management.\n\nCara pakai: jalankan **Login** lebih dulu. Token tersimpan otomatis ke variabel `token` dan dipakai oleh request lain.\n\nJalankan folder **tasks** berurutan. **Create Task** menyimpan id task baru ke variabel `task_id`, yang dipakai oleh Get, Update, Update Status, dan Delete."
+    "description": "Dokumentasi API Task Management.\n\nCara pakai: jalankan **Login** lebih dulu. Token tersimpan otomatis ke variabel `token` dan dipakai oleh request lain.\n\nJalankan folder **tasks** berurutan. **Create Task** menyimpan id task baru ke variabel `task_id`, yang dipakai oleh Get, Update, Update Status, dan Delete.\n\nRequest **Ask Chatbot** di folder **chat** membutuhkan `GEMINI_API_KEY` di `backend/.env`."
   },
   "item": [
     {
@@ -59,7 +59,8 @@
                 },
                 "auth": {
                   "type": "noauth"
-                }
+                },
+                "description": "Login dengan username dan password. Response berisi `access_token` (JWT, berlaku 60 menit) dan data user. Token otomatis disimpan ke variabel `token` untuk request lain."
               },
               "response": [
                 {
@@ -301,7 +302,8 @@
                   "disabled": true
                 }
               ]
-            }
+            },
+            "description": "Daftar semua task beserta assignee-nya, diurutkan dari deadline terdekat."
           },
           "response": [
             {
@@ -404,7 +406,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Membuat task baru. `title`, `deadline` (format YYYY-MM-DD), dan `assignee_id` wajib diisi. `status` bawaan `Todo`. Id task baru otomatis disimpan ke variabel `task_id`."
           },
           "response": [
             {
@@ -506,7 +509,8 @@
                       "value": "{{task_id}}"
                     }
                   ]
-                }
+                },
+                "description": "Detail satu task berdasarkan id. Response 404 jika task tidak ditemukan."
               },
               "response": [
                 {
@@ -662,7 +666,8 @@
                       "language": "json"
                     }
                   }
-                }
+                },
+                "description": "Mengganti seluruh data task. Body sama seperti Create Task."
               },
               "response": [
                 {
@@ -784,7 +789,8 @@
                           "language": "json"
                         }
                       }
-                    }
+                    },
+                    "description": "Mengubah status task saja. Nilai yang valid: `Todo`, `In Progress`, `Done`."
                   },
                   "response": [
                     {
@@ -892,7 +898,8 @@
                       "value": "{{task_id}}"
                     }
                   ]
-                }
+                },
+                "description": "Menghapus task. Response 204 tanpa body."
               },
               "response": [
                 {
@@ -954,6 +961,246 @@
                   }
                 }
               ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "chat",
+      "item": [
+        {
+          "name": "Ask Chatbot",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 503 berarti GEMINI_API_KEY belum diisi di backend/.env",
+                  "pm.test(\"Status 200 atau 503\", () => pm.expect(pm.response.code).to.be.oneOf([200, 503]));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"Ada jawaban\", () => pm.expect(pm.response.json().answer).to.be.a(\"string\").and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Tugas apa saja yang deadlinenya hari ini?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Bertanya ke AI chatbot tentang data task, misalnya task yang belum selesai, jumlah task yang selesai, task dengan deadline hari ini, atau assignee sebuah task.\n\nBackend mengambil data dari PostgreSQL lewat function calling, lalu Gemini menyusun jawabannya. Chatbot hanya membaca data.\n\nMembutuhkan `GEMINI_API_KEY` di `backend/.env`. Tanpa key, response 503."
+          },
+          "response": [
+            {
+              "name": "Berhasil",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/chat",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "chat"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"message\": \"Tugas apa saja yang deadlinenya hari ini?\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "date",
+                  "value": "Thu, 31 Dec 2026 15:24:41 GMT"
+                },
+                {
+                  "key": "server",
+                  "value": "uvicorn"
+                },
+                {
+                  "key": "content-length",
+                  "value": "123"
+                },
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "vary",
+                  "value": "Origin"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"answer\": \"- Buat endpoint CRUD task (In Progress, Assignee: Budi)\\n- Hubungkan dropdown assignee (Todo, Assignee: Citra)\"\n}"
+            },
+            {
+              "name": "Pertanyaan di luar topik",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/chat",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "chat"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"message\": \"Siapa nama presiden Rusia?\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "date",
+                  "value": "Thu, 31 Dec 2026 15:23:58 GMT"
+                },
+                {
+                  "key": "server",
+                  "value": "uvicorn"
+                },
+                {
+                  "key": "content-length",
+                  "value": "112"
+                },
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "vary",
+                  "value": "Origin"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"answer\": \"Maaf, saya hanya bisa membaca data task management dan tidak bisa menjawab pertanyaan di luar task.\"\n}"
+            },
+            {
+              "name": "API key belum diisi",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/chat",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "chat"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"message\": \"Tugas apa saja yang deadlinenya hari ini?\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "date",
+                  "value": "Fri, 01 Jan 2027 05:52:29 GMT"
+                },
+                {
+                  "key": "server",
+                  "value": "uvicorn"
+                },
+                {
+                  "key": "content-length",
+                  "value": "74"
+                },
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "vary",
+                  "value": "Origin"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Chatbot belum aktif. Isi GEMINI_API_KEY di file .env backend.\"\n}"
             }
           ]
         }
