@@ -90,7 +90,7 @@ export default function TasksPage() {
           <div className="flex items-center gap-5">
             <span className="text-muted">
               <span className="max-sm:sr-only">Masuk sebagai </span>
-              <strong className="font-semibold text-ink">
+              <strong className="font-semibold text-ink sm:ml-1">
                 {currentUser?.name}
               </strong>
             </span>
